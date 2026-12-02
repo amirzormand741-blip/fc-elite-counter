@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FC ELITE CHAMPIONS</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;display:grid;place-items:center;
+  background:#080f20;color:white;font-family:Tahoma,Arial;
+}
+.card{
+  width:90%;max-width:430px;text-align:center;
+  padding:30px 20px;border:1px solid #b89543;
+  border-radius:22px;background:#111d35;
+  box-shadow:0 0 30px #b8954330;
+}
+h1{color:#e8c66c;font-size:25px}
+.subtitle{color:#b8c2d5}
+.count{font-size:65px;font-weight:bold;color:#f5d477;margin:25px 0}
+.total{font-size:22px;color:#cbd5e1}
+.bar{height:13px;background:#26344e;border-radius:20px;overflow:hidden}
+.progress{height:100%;width:39%;background:#e8c66c}
+.buttons{display:flex;gap:12px;margin-top:25px}
+button{
+  flex:1;padding:14px;border:0;border-radius:12px;
+  font-size:18px;font-weight:bold;cursor:pointer;
+}
+.plus{background:#e8c66c;color:#101827}
+.minus{background:#293955;color:white}
+.note{font-size:12px;color:#9eabc1;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🏆 FC ELITE CHAMPIONS</h1>
+  <p class="subtitle">مسابقات حرفه‌ای FC Mobile</p>
+  <div class="count" id="count">39</div>
+  <div class="total">از 100 شرکت‌کننده</div>
+  <br>
+  <div class="bar"><div class="progress" id="progress"></div></div>
+  <p id="remaining">61 نفر تا شروع مسابقات</p>
+  <div class="buttons">
+    <button class="plus" onclick="change(1)">+ افزایش</button>
+    <button class="minus" onclick="change(-1)">− کاهش</button>
+  </div>
+  <p class="note">FC ELITE CHAMPIONS • OFFICIAL</p>
+</div>
+<script>
+let count=Number(localStorage.getItem("fcCount"))||39;
+function update(){
+  document.getElementById("count").textContent=count;
+  document.getElementById("progress").style.width=count+"%";
+  document.getElementById("remaining").textContent=
+    count>=100?"ظرفیت تکمیل شد!":(100-count)+" نفر تا شروع مسابقات";
+}
+function change(n){
+  count=Math.max(0,Math.min(100,count+n));
+  localStorage.setItem("fcCount",count);
+  update();
+}
+update();
+</script>
+</body>
+</html>
