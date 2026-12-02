@@ -8,60 +8,206 @@
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;min-height:100vh;display:grid;place-items:center;
-  background:#080f20;color:white;font-family:Tahoma,Arial;
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(135deg,#050b19,#101d36);
+  color:white;
+  font-family:Tahoma,Arial,sans-serif;
+  padding:20px;
 }
 .card{
-  width:90%;max-width:430px;text-align:center;
-  padding:30px 20px;border:1px solid #b89543;
-  border-radius:22px;background:#111d35;
-  box-shadow:0 0 30px #b8954330;
+  width:100%;
+  max-width:430px;
+  padding:30px 22px;
+  text-align:center;
+  border:1px solid #c9a64b;
+  border-radius:22px;
+  background:#101a2d;
+  box-shadow:0 0 30px #c9a64b22;
 }
-h1{color:#e8c66c;font-size:25px}
-.subtitle{color:#b8c2d5}
-.count{font-size:65px;font-weight:bold;color:#f5d477;margin:25px 0}
-.total{font-size:22px;color:#cbd5e1}
-.bar{height:13px;background:#26344e;border-radius:20px;overflow:hidden}
-.progress{height:100%;width:39%;background:#e8c66c}
-.buttons{display:flex;gap:12px;margin-top:25px}
+h1{color:#e8c568;font-size:25px;margin:0 0 10px}
+.subtitle{color:#b9c3d5;font-size:14px}
+.number{
+  font-size:65px;
+  font-weight:bold;
+  color:#f2cc67;
+  margin:25px 0 5px;
+}
+.total{font-size:17px;color:#cbd5e1}
+.progress{
+  height:13px;
+  background:#27344b;
+  border-radius:20px;
+  overflow:hidden;
+  margin:25px 0;
+}
+.bar{
+  height:100%;
+  width:39%;
+  background:linear-gradient(90deg,#b58a2d,#ffe18a);
+  transition:width .3s;
+}
+.controls{display:none;gap:12px;justify-content:center;margin-top:20px}
 button{
-  flex:1;padding:14px;border:0;border-radius:12px;
-  font-size:18px;font-weight:bold;cursor:pointer;
+  border:0;
+  border-radius:12px;
+  padding:13px 25px;
+  font-size:20px;
+  font-weight:bold;
+  cursor:pointer;
 }
-.plus{background:#e8c66c;color:#101827}
-.minus{background:#293955;color:white}
-.note{font-size:12px;color:#9eabc1;margin-top:22px}
+.plus{background:#d7ad4c;color:#101827}
+.minus{background:#293951;color:white}
+.login{
+  background:#d7ad4c;
+  color:#101827;
+  font-size:15px;
+  margin-top:20px;
+}
+.status{font-size:13px;color:#aebbd0;margin-top:18px}
+.footer{font-size:12px;color:#8290a8;margin-top:25px}
 </style>
 </head>
 <body>
+
 <div class="card">
-  <h1>🏆 FC ELITE CHAMPIONS</h1>
-  <p class="subtitle">مسابقات حرفه‌ای FC Mobile</p>
-  <div class="count" id="count">39</div>
-  <div class="total">از 100 شرکت‌کننده</div>
-  <br>
-  <div class="bar"><div class="progress" id="progress"></div></div>
-  <p id="remaining">61 نفر تا شروع مسابقات</p>
-  <div class="buttons">
-    <button class="plus" onclick="change(1)">+ افزایش</button>
-    <button class="minus" onclick="change(-1)">− کاهش</button>
+  <h1>🏆 FC ELITE CHAMPIONS 🏆</h1>
+  <div class="subtitle">مسابقات حرفه‌ای FC Mobile</div>
+
+  <div class="number" id="count">39</div>
+  <div class="total">از ۱۰۰ شرکت‌کننده</div>
+
+  <div class="progress">
+    <div class="bar" id="bar"></div>
   </div>
-  <p class="note">FC ELITE CHAMPIONS • OFFICIAL</p>
+
+  <div class="controls" id="controls">
+    <button class="plus" id="plus">+</button>
+    <button class="minus" id="minus">−</button>
+  </div>
+
+  <button class="login" id="login">ورود مدیر</button>
+  <div class="status" id="status">در حال اتصال...</div>
+  <div class="footer">FC ELITE CHAMPIONS • LIVE COUNTER</div>
 </div>
-<script>
-let count=Number(localStorage.getItem("fcCount"))||39;
-function update(){
-  document.getElementById("count").textContent=count;
-  document.getElementById("progress").style.width=count+"%";
-  document.getElementById("remaining").textContent=
-    count>=100?"ظرفیت تکمیل شد!":(100-count)+" نفر تا شروع مسابقات";
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+  getDatabase,
+  ref,
+  onValue,
+  runTransaction
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithRedirect,
+  getRedirectResult,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDQmuV0LbZfbdcKT4CeCOwtzm8L5QVc50A",
+  authDomain: "fc-elite-champions-d522c.firebaseapp.com",
+  databaseURL: "https://fc-elite-champions-d522c-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "fc-elite-champions-d522c",
+  storageBucket: "fc-elite-champions-d522c.firebasestorage.app",
+  messagingSenderId: "339306415660",
+  appId: "1:339306415660:web:b1f851b98f6e4603e9b389",
+  measurementId: "G-J6G5SYCJKR"
+};
+
+const ADMIN_EMAIL = "amirzormand741@gmail.com";
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
+
+const countRef = ref(db, "participantCount");
+
+const countElement = document.getElementById("count");
+const barElement = document.getElementById("bar");
+const controls = document.getElementById("controls");
+const loginButton = document.getElementById("login");
+const statusElement = document.getElementById("status");
+
+let isAdmin = false;
+
+function showCount(value) {
+  const count = Number(value) || 0;
+  countElement.textContent = count;
+  barElement.style.width = Math.min(100, Math.max(0, count)) + "%";
 }
-function change(n){
-  count=Math.max(0,Math.min(100,count+n));
-  localStorage.setItem("fcCount",count);
-  update();
+
+onValue(countRef, (snapshot) => {
+  const value = snapshot.val();
+  showCount(value === null ? 39 : value);
+  statusElement.textContent = "● اتصال زنده برقرار است";
+}, (error) => {
+  statusElement.textContent = "خطا در اتصال: " + error.message;
+});
+
+loginButton.addEventListener("click", async () => {
+  try {
+    await signInWithRedirect(auth, provider);
+  } catch (error) {
+    statusElement.textContent = "خطا در ورود: " + error.message;
+  }
+});
+
+getRedirectResult(auth).catch((error) => {
+  statusElement.textContent = "خطا در ورود: " + error.message;
+});
+
+onAuthStateChanged(auth, async (user) => {
+  isAdmin = !!user &&
+    user.email === ADMIN_EMAIL &&
+    user.emailVerified === true;
+
+  controls.style.display = isAdmin ? "flex" : "none";
+  loginButton.style.display = user ? "none" : "inline-block";
+
+  if (isAdmin) {
+    statusElement.textContent = "مدیر وارد شده است";
+
+    await runTransaction(countRef, (current) => {
+      return current === null ? 39 : current;
+    });
+  } else if (user) {
+    statusElement.textContent = "شما فقط اجازه مشاهده دارید";
+  } else {
+    statusElement.textContent = "برای مشاهده نیازی به ورود نیست";
+  }
+});
+
+async function changeCount(amount) {
+  if (!isAdmin) return;
+
+  try {
+    await runTransaction(countRef, (current) => {
+      const value = current === null ? 39 : current;
+      return Math.max(0, Math.min(100, value + amount));
+    });
+  } catch (error) {
+    statusElement.textContent = "خطا در تغییر عدد: " + error.message;
+  }
 }
-update();
+
+document.getElementById("plus").addEventListener("click", () => {
+  changeCount(1);
+});
+
+document.getElementById("minus").addEventListener("click", () => {
+  changeCount(-1);
+});
 </script>
+
 </body>
 </html>
